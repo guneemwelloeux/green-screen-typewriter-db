@@ -1,0 +1,12 @@
+syntax = "proto3";
+package typewriter;
+option go_package = "twgo/proto";
+
+message Typewriter {
+  string id = 1;
+  string manufacturer = 2;
+  string model = 3;
+  int32 year = 4;
+  string condition = 5;
+  string serial = 6;
+}
