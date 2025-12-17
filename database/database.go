@@ -1,8 +1,9 @@
-package main
+package database
 
 import (
 	"fmt"
-	pb "twgo/proto"
+	pb "twgo/database/proto"
+	"twgo/models"
 
 	"google.golang.org/protobuf/proto"
 )
@@ -20,7 +21,7 @@ type Database struct {
 	storage Storage
 
 	// Cache for List operation
-	listCache      []*Typewriter
+	listCache      []*models.Typewriter
 	listCacheValid bool
 }
 
@@ -39,7 +40,7 @@ func (db *Database) invalidateCache() {
 }
 
 // Create saves a new Typewriter record to the database
-func (db *Database) Create(tw *Typewriter) error {
+func (db *Database) Create(tw *models.Typewriter) error {
 	if tw.ID == "" {
 		return fmt.Errorf("typewriter ID cannot be empty")
 	}
@@ -62,7 +63,7 @@ func (db *Database) Create(tw *Typewriter) error {
 }
 
 // Update modifies an existing Typewriter record in the database
-func (db *Database) Update(tw *Typewriter) error {
+func (db *Database) Update(tw *models.Typewriter) error {
 	if tw.ID == "" {
 		return fmt.Errorf("typewriter ID cannot be empty")
 	}
@@ -85,7 +86,7 @@ func (db *Database) Update(tw *Typewriter) error {
 }
 
 // Retrieve fetches a Typewriter record by ID from the database
-func (db *Database) Retrieve(id string) (*Typewriter, error) {
+func (db *Database) Retrieve(id string) (*models.Typewriter, error) {
 	if id == "" {
 		return nil, fmt.Errorf("typewriter ID cannot be empty")
 	}
@@ -123,7 +124,7 @@ func (db *Database) Delete(id string) error {
 
 // List retrieves all Typewriter records from the database
 // Results are cached until a Create, Update, or Delete operation occurs
-func (db *Database) List() ([]*Typewriter, error) {
+func (db *Database) List() ([]*models.Typewriter, error) {
 	// Return cached results if available
 	if db.listCacheValid {
 		return db.listCache, nil
@@ -136,7 +137,7 @@ func (db *Database) List() ([]*Typewriter, error) {
 	}
 
 	// Retrieve and decode each typewriter
-	typewriters := make([]*Typewriter, 0, len(ids))
+	typewriters := make([]*models.Typewriter, 0, len(ids))
 	for _, id := range ids {
 		tw, err := db.Retrieve(id)
 		if err != nil {
@@ -155,8 +156,7 @@ func (db *Database) List() ([]*Typewriter, error) {
 }
 
 // encodeTypewriter encodes a Typewriter struct to bytes
-// TODO: Replace with protobuf encoding once schema is defined
-func encodeTypewriter(tw *Typewriter) ([]byte, error) {
+func encodeTypewriter(tw *models.Typewriter) ([]byte, error) {
 	pb := &pb.Typewriter{
 		Id:           tw.ID,
 		Manufacturer: tw.Manufacturer,
@@ -169,13 +169,12 @@ func encodeTypewriter(tw *Typewriter) ([]byte, error) {
 }
 
 // decodeTypewriter decodes bytes to a Typewriter struct
-// TODO: Replace with protobuf decoding once schema is defined
-func decodeTypewriter(data []byte) (*Typewriter, error) {
+func decodeTypewriter(data []byte) (*models.Typewriter, error) {
 	pb := &pb.Typewriter{}
 	if err := proto.Unmarshal(data, pb); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal typewriter: %w", err)
 	}
-	return &Typewriter{
+	return &models.Typewriter{
 		ID:           pb.Id,
 		Manufacturer: pb.Manufacturer,
 		Model:        pb.Model,

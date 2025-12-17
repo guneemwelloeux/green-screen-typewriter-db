@@ -1,6 +1,6 @@
 syntax = "proto3";
 package typewriter;
-option go_package = "twgo/proto";
+option go_package = "twgo/database/proto";
 
 message Typewriter {
   string id = 1;
