@@ -56,7 +56,7 @@ func (a *App) applyTheme() {
 }
 
 func (a *App) initializeComponents() {
-	a.tableView = NewTableView(a.db)
+	a.tableView = NewTableView(a.db, a.app)
 	a.formView = NewFormView()
 	a.deleteDialog = NewDeleteDialog()
 

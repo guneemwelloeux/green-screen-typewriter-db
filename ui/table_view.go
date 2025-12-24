@@ -23,6 +23,7 @@ type TableView struct {
 	statusBar    *tview.TextView
 	instructions *tview.TextView
 	db           Database
+	app          *tview.Application // Needed for redrawing from goroutines
 
 	// Callbacks
 	OnNew    func()
@@ -31,9 +32,10 @@ type TableView struct {
 }
 
 // NewTableView creates a new table view component
-func NewTableView(db Database) *TableView {
+func NewTableView(db Database, app *tview.Application) *TableView {
 	tv := &TableView{
-		db: db,
+		db:  db,
+		app: app,
 	}
 
 	tv.createHeader()
@@ -113,6 +115,10 @@ func (tv *TableView) startHeaderClock() {
 		defer ticker.Stop()
 		for range ticker.C {
 			tv.updateHeader()
+			// Tell tview to redraw the screen
+			if tv.app != nil {
+				tv.app.QueueUpdateDraw(func() {})
+			}
 		}
 	}()
 }
